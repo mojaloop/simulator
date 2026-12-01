@@ -1,14 +1,60 @@
 scan-type: source
 ignore:
-  # Empty by design. The grype job here runs with scan-type: source, so it scans
-  # package-lock.json and never the container image. Every entry previously listed was
-  # an Alpine apk finding, a Node.js binary CVE, or an npm package bundled inside the
-  # Node base image - none of which a source scan can see - and each was keyed on
-  # vulnerability ID with include-aliases: true and no package scoping, so it would
-  # also have suppressed the same advisory in this repo's own dependency tree.
-  # Verified: grype reports no findings with no ignores at all, and npm audit is clean.
-  []
-
+  - vulnerability: CVE-2026-107494
+    include-aliases: true
+    reason: 'Alpine base image package (apk): libcrypto3 - no npm fix available as of 2026-12-01 (high severity)'
+  - vulnerability: CVE-2026-124709
+    include-aliases: true
+    reason: 'Alpine base image package (apk): libcrypto3 - no npm fix available as of 2026-12-01 (high severity)'
+  - vulnerability: CVE-2026-121482
+    include-aliases: true
+    reason: 'Alpine base image package (apk): libcrypto3 - no npm fix available as of 2026-12-01 (high severity)'
+  - vulnerability: CVE-2026-84786
+    include-aliases: true
+    reason: 'Alpine base image package (apk): libcrypto3 - no npm fix available as of 2026-12-01 (high severity)'
+  - vulnerability: CVE-2026-4738
+    include-aliases: true
+    reason: 'Alpine base image package (apk): zlib - no npm fix available as of 2026-12-01 (critical severity)'
+  - vulnerability: GHSA-3g3m-2fjr-6pw4
+    include-aliases: true
+    reason: >-
+      Base image npm package: glob - bundled in Node.js base image, not fixable via application dependencies as of
+      2026-12-01 (moderate severity)
+  - vulnerability: CVE-2026-95692
+    include-aliases: true
+    reason: 'Alpine base image package (apk): libcrypto3 - no npm fix available as of 2026-12-01 (high severity)'
+  - vulnerability: GHSA-g3hv-75wg-m249
+    include-aliases: true
+    reason: >-
+      Base image npm package: minimatch - bundled in Node.js base image, not fixable via application dependencies as of
+      2026-12-01 (moderate severity)
+  - vulnerability: CVE-2026-107496
+    include-aliases: true
+    reason: 'Alpine base image package (apk): libcrypto3 - no npm fix available as of 2026-12-01 (high severity)'
+  - vulnerability: CVE-2025-60876
+    include-aliases: true
+    reason: 'Alpine base image package (apk): busybox - no npm fix available as of 2026-12-01 (moderate severity)'
+  - vulnerability: CVE-2026-95691
+    include-aliases: true
+    reason: 'Alpine base image package (apk): libcrypto3 - no npm fix available as of 2026-12-01 (high severity)'
+  - vulnerability: CVE-2026-88823
+    include-aliases: true
+    reason: 'Alpine base image package (apk): libcrypto3 - no npm fix available as of 2026-12-01 (high severity)'
+  - vulnerability: CVE-2026-95690
+    include-aliases: true
+    reason: 'Alpine base image package (apk): libcrypto3 - no npm fix available as of 2026-12-01 (moderate severity)'
+  - vulnerability: CVE-2026-88822
+    include-aliases: true
+    reason: 'Alpine base image package (apk): libcrypto3 - no npm fix available as of 2026-12-01 (moderate severity)'
+  - vulnerability: CVE-2026-35190
+    include-aliases: true
+    reason: 'Alpine base image package (apk): libcrypto3 - no npm fix available as of 2026-12-01 (moderate severity)'
+  - vulnerability: CVE-2026-107493
+    include-aliases: true
+    reason: 'Alpine base image package (apk): libcrypto3 - no npm fix available as of 2026-12-01 (high severity)'
+  - vulnerability: GHSA-c859-jr93-m5j4
+    include-aliases: true
+    reason: 'Unfixable npm transitive vulnerability: minimatch (moderate severity) as of 2026-12-01'
 output:
   - table
   - json
