@@ -15,19 +15,9 @@ ignore:
   - vulnerability: CVE-2026-4738
     include-aliases: true
     reason: 'Alpine base image package (apk): zlib - no npm fix available as of 2026-12-01 (critical severity)'
-  - vulnerability: GHSA-3g3m-2fjr-6pw4
-    include-aliases: true
-    reason: >-
-      Base image npm package: glob - bundled in Node.js base image, not fixable via application dependencies as of
-      2026-12-01 (moderate severity)
   - vulnerability: CVE-2026-95692
     include-aliases: true
     reason: 'Alpine base image package (apk): libcrypto3 - no npm fix available as of 2026-12-01 (high severity)'
-  - vulnerability: GHSA-g3hv-75wg-m249
-    include-aliases: true
-    reason: >-
-      Base image npm package: minimatch - bundled in Node.js base image, not fixable via application dependencies as of
-      2026-12-01 (moderate severity)
   - vulnerability: CVE-2026-107496
     include-aliases: true
     reason: 'Alpine base image package (apk): libcrypto3 - no npm fix available as of 2026-12-01 (high severity)'
@@ -52,9 +42,6 @@ ignore:
   - vulnerability: CVE-2026-107493
     include-aliases: true
     reason: 'Alpine base image package (apk): libcrypto3 - no npm fix available as of 2026-12-01 (high severity)'
-  - vulnerability: GHSA-c859-jr93-m5j4
-    include-aliases: true
-    reason: 'Unfixable npm transitive vulnerability: minimatch (moderate severity) as of 2026-12-01'
 output:
   - table
   - json
