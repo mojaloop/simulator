@@ -42,6 +42,40 @@ ignore:
   - vulnerability: CVE-2026-107493
     include-aliases: true
     reason: 'Alpine base image package (apk): libcrypto3 - no npm fix available as of 2026-12-01 (high severity)'
+  - vulnerability: GHSA-qxr8-q827-836c
+    include-aliases: true
+    reason: >-
+      Base image npm package: glob - bundled in Node.js base image, not fixable via application dependencies as of
+      2026-12-03 (moderate severity)
+  - vulnerability: CVE-2026-84785
+    include-aliases: true
+    reason: 'Alpine base image package (apk): libcrypto3 - no npm fix available as of 2026-12-03 (moderate severity)'
+  - vulnerability: GHSA-3g3m-2fjr-6pw4
+    include-aliases: true
+    reason: >-
+      Base image npm package: glob - bundled in Node.js base image, not fixable via application dependencies as of
+      2026-12-03 (moderate severity)
+  - vulnerability: GHSA-g3hv-75wg-m249
+    include-aliases: true
+    reason: >-
+      Base image npm package: minimatch - bundled in Node.js base image, not fixable via application dependencies as of
+      2026-12-03 (moderate severity)
+  - vulnerability: GHSA-c859-jr93-m5j4
+    include-aliases: true
+    reason: >-
+      Base image npm package: minimatch - bundled in Node.js base image, not fixable via application dependencies as of
+      2026-12-03 (moderate severity)
+  - vulnerability: CVE-2026-140044
+    include-aliases: true
+    reason: 'Alpine base image package (apk): busybox - no npm fix available as of 2026-12-03 (high severity)'
+  - vulnerability: GHSA-25mm-r35j-6hgm
+    include-aliases: true
+    reason: >-
+      Base image npm package: tar - bundled in Node.js base image, not fixable via application dependencies as of
+      2026-12-03 (high severity)
+  - vulnerability: CVE-2026-120666
+    include-aliases: true
+    reason: 'Alpine base image package (apk): libcrypto3 - no npm fix available as of 2026-12-03 (info severity)'
 output:
   - table
   - json
