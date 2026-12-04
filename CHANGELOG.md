@@ -2,6 +2,8 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [12.3.8](https://github.com/mojaloop/simulator/compare/v12.3.7...v12.3.8) (2026-12-04)
+
 ### [12.3.7](https://github.com/mojaloop/simulator/compare/v12.3.6...v12.3.7) (2026-10-16)
 
 

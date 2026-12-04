@@ -1,6 +1,6 @@
 {
   "name": "sims",
-  "version": "12.3.7",
+  "version": "12.3.8",
   "private": true,
   "description": "A super-simple fsp simulator",
   "main": "src/index.js",
