@@ -55,7 +55,7 @@
     "@mojaloop/central-services-logger": "11.10.7",
     "@mojaloop/central-services-metrics": "12.8.10",
     "@mojaloop/central-services-shared": "18.39.4",
-    "@mojaloop/event-sdk": "14.8.7",
+    "@mojaloop/event-sdk": "14.8.8",
     "@mojaloop/sdk-standard-components": "18.2.0",
     "axios": "1.22.0",
     "base64url": "3.0.1",
@@ -79,12 +79,9 @@
   "overrides": {
     "joi@18": "18.3.1",
     "cross-spawn": "7.1.0",
-    "undici": "8.12.2",
     "qs": "6.16.1",
-    "jws": "4.0.1",
-    "glob": "15.0.0",
+    "jws@4": "4.0.1",
     "minimatch@3": "3.1.5",
-    "minimatch@9": "9.0.9",
     "replace": {
       "minimatch": "3.1.5"
     },
@@ -92,14 +89,10 @@
     "handlebars": "4.7.10",
     "protobufjs@7": "7.6.5",
     "convict": "6.2.5",
-    "@grpc/grpc-js": "1.14.5",
     "@hapi/content": "6.0.3",
-    "brace-expansion": "2.1.7",
     "fast-uri": "3.1.9",
     "js-yaml@4": "4.3.2",
-    "js-yaml@5": "5.4.3",
     "mysql2": "3.23.1",
-    "@hapi/wreck": "18.1.2",
     "follow-redirects": "1.16.2",
     "moment": "2.31.0"
   },
