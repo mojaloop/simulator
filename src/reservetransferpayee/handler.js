@@ -372,11 +372,16 @@ exports.postTransfers = async function (request, h) {
 
       // Logger.isInfoEnabled && Logger.info(`Executing PUT: [${url}], HEADERS: [${JSON.stringify(opts.headers)}], BODY: [${JSON.stringify(transfersResponse)}]`)
       setImmediate(async () => {
-        const res = await sendRequest(url, opts, request.span)
-        // Logger.isInfoEnabled && Logger.info(`response: ${res.status}`)
-        if ((res.status !== Enums.Http.ReturnCodes.ACCEPTED.CODE) && (res.status !== Enums.Http.ReturnCodes.OK.CODE)) {
-          // TODO: how does one identify the failed response?
-          throw new Error(`Failed to send. Result: ${JSON.stringify(res)}`)
+        // Nothing awaits this callback, so log its failure here: an unhandled rejection now ends the process.
+        try {
+          const res = await sendRequest(url, opts, request.span)
+          // Logger.isInfoEnabled && Logger.info(`response: ${res.status}`)
+          if ((res.status !== Enums.Http.ReturnCodes.ACCEPTED.CODE) && (res.status !== Enums.Http.ReturnCodes.OK.CODE)) {
+            // TODO: how does one identify the failed response?
+            throw new Error(`Failed to send. Result: ${JSON.stringify(res)}`)
+          }
+        } catch (err) {
+          Logger.isErrorEnabled && Logger.error(err)
         }
       })
 
