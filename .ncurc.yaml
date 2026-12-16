@@ -2,8 +2,5 @@
 reject: [
   '@mojaloop/sdk-standard-components', # skip having to refactor ilp since simulator will be replaced in future.
   'glob',  # skip glob  10.4.5  →  11.0.1' because 11.0.1 required node version 20
-  'joi',  # skip joi  17.13.3  →  18.0.1' because joi 18 is not supported by hapi-swagger 17.3.2
-  # TODO: hold audit-ci at 7.x. audit-ci 8 reads its options from the config file only, and the mojaloop/build
-  # orb's vulnerability check runs `npm run audit:check -- -o json`, which 8 rejects. Lift when the orb drops -o.
-  'audit-ci'
+  'joi'  # skip joi  17.13.3  →  18.0.1' because joi 18 is not supported by hapi-swagger 17.3.2
 ]

@@ -68,7 +68,7 @@
     "node-cache": "5.1.2"
   },
   "devDependencies": {
-    "audit-ci": "7.1.1",
+    "audit-ci": "8.0.1",
     "npm-audit-resolver": "3.0.0-RC.0",
     "npm-check-updates": "23.1.1",
     "pre-commit": "2.0.0",
@@ -78,7 +78,7 @@
   },
   "overrides": {
     "joi@18": "18.3.2",
-    "cross-spawn": "7.1.2",
+    "cross-spawn@7": "7.1.2",
     "qs": "6.17.2",
     "jws@4": "4.0.1",
     "minimatch@3": "3.1.5",
