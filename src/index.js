@@ -27,17 +27,36 @@
 
 'use strict'
 
+const { Util } = require('@mojaloop/central-services-shared')
 const Routes = require('./routes')
 const Setup = require('.' +
     '/shared/setup')
+
+// How long server.stop() lets in-flight requests finish before it closes their connections.
+const SERVER_STOP_TIMEOUT_MS = 5000
+
 let httpHostPort = process.env.HTTP_HOST_PORT || 8444
 
 if (httpHostPort && !isNaN(httpHostPort)) {
   httpHostPort = parseInt(httpHostPort)
 }
 
-module.exports = Setup.initialize({
-  service: 'api',
-  port: httpHostPort,
-  modules: [Routes]
-})
+let server
+
+const start = async () => {
+  server = await Setup.initialize({
+    service: 'api',
+    port: httpHostPort,
+    modules: [Routes]
+  })
+}
+
+const stop = async () => {
+  const stopping = server
+  server = undefined
+  if (stopping) await stopping.stop({ timeout: SERVER_STOP_TIMEOUT_MS })
+}
+
+// startingProcess owns the process exit: SIGINT/SIGTERM stop the server and exit 0, an
+// uncaught exception, unhandled rejection or failed start stop it and exit non-zero.
+module.exports = Util.startingProcess(start, stop)

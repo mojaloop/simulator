@@ -74,58 +74,59 @@ exports.postBulkQuotes = function (request, h) {
       ['success', 'fsp', 'operation', 'source', 'destination']
     ).startTimer()
 
-    // Logger.isPerfEnabled && Logger.perf(`[cid=${request.payload.transferId}, fsp=${request.headers['fspiop-source']}, source=${request.headers['fspiop-source']}, dest=${request.headers['fspiop-destination']}] ~ Simulator::api::payee::postQuotes - START`)
-
-    const metadata = `${request.method} ${request.path}`
-    const bulkQuoteRequest = request.payload
-    Logger.isInfoEnabled && Logger.info((new Date().toISOString()), ['IN BulkQuotes::'], `received: ${metadata}. `)
-    Logger.isInfoEnabled && Logger.info(`incoming request: ${bulkQuoteRequest.bulkQuoteId}`)
-
-    // Saving Incoming request
-    const incomingRequest = {
-      headers: request.headers,
-      data: bulkQuoteRequest
-    }
-    requestCache.set(bulkQuoteRequest.bulkQuoteId, incomingRequest)
-    const individualQuoteResults = []
-    for (const individualQuote of bulkQuoteRequest.individualQuotes) {
-      const quotesResult = {
-        quoteId: individualQuote.quoteId,
-        payee: individualQuote.payee,
-        transferAmount: {
-          amount: individualQuote.amount.amount,
-          currency: individualQuote.amount.currency
-        },
-        payeeReceiveAmount: {
-          amount: individualQuote.amount.amount,
-          currency: individualQuote.amount.currency
-        },
-        payeeFspFee: {
-          amount: '1',
-          currency: individualQuote.amount.currency
-        },
-        payeeFspCommission: {
-          amount: '1',
-          currency: individualQuote.amount.currency
-        },
-        expiration: new Date(new Date().getTime() + 10000)
-      }
-      individualQuote.payer = bulkQuoteRequest.payer
-      const ilpData = Ilp.getQuoteResponseIlp(individualQuote, quotesResult)
-      delete individualQuote.payer
-      quotesResult.ilpPacket = ilpData.ilpPacket
-      quotesResult.condition = ilpData.condition
-      individualQuoteResults.push(quotesResult)
-    }
-    const bulkQuotesResponse = {
-      individualQuoteResults,
-      expiration: new Date(new Date().getTime() + 10000),
-      extensionList: bulkQuoteRequest.extensionList || undefined
-    }
-
-    bulkQuoteCache.set(bulkQuoteRequest.bulkQuoteId, bulkQuotesResponse)
-
+    // Nothing awaits this function, so any error must be caught here: an unhandled rejection ends the process.
     try {
+      // Logger.isPerfEnabled && Logger.perf(`[cid=${request.payload.transferId}, fsp=${request.headers['fspiop-source']}, source=${request.headers['fspiop-source']}, dest=${request.headers['fspiop-destination']}] ~ Simulator::api::payee::postQuotes - START`)
+
+      const metadata = `${request.method} ${request.path}`
+      const bulkQuoteRequest = request.payload
+      Logger.isInfoEnabled && Logger.info((new Date().toISOString()), ['IN BulkQuotes::'], `received: ${metadata}. `)
+      Logger.isInfoEnabled && Logger.info(`incoming request: ${bulkQuoteRequest.bulkQuoteId}`)
+
+      // Saving Incoming request
+      const incomingRequest = {
+        headers: request.headers,
+        data: bulkQuoteRequest
+      }
+      requestCache.set(bulkQuoteRequest.bulkQuoteId, incomingRequest)
+      const individualQuoteResults = []
+      for (const individualQuote of bulkQuoteRequest.individualQuotes) {
+        const quotesResult = {
+          quoteId: individualQuote.quoteId,
+          payee: individualQuote.payee,
+          transferAmount: {
+            amount: individualQuote.amount.amount,
+            currency: individualQuote.amount.currency
+          },
+          payeeReceiveAmount: {
+            amount: individualQuote.amount.amount,
+            currency: individualQuote.amount.currency
+          },
+          payeeFspFee: {
+            amount: '1',
+            currency: individualQuote.amount.currency
+          },
+          payeeFspCommission: {
+            amount: '1',
+            currency: individualQuote.amount.currency
+          },
+          expiration: new Date(new Date().getTime() + 10000)
+        }
+        individualQuote.payer = bulkQuoteRequest.payer
+        const ilpData = Ilp.getQuoteResponseIlp(individualQuote, quotesResult)
+        delete individualQuote.payer
+        quotesResult.ilpPacket = ilpData.ilpPacket
+        quotesResult.condition = ilpData.condition
+        individualQuoteResults.push(quotesResult)
+      }
+      const bulkQuotesResponse = {
+        individualQuoteResults,
+        expiration: new Date(new Date().getTime() + 10000),
+        extensionList: bulkQuoteRequest.extensionList || undefined
+      }
+
+      bulkQuoteCache.set(bulkQuoteRequest.bulkQuoteId, bulkQuotesResponse)
+
       const url = quotesEndpoint + '/bulkQuotes/' + bulkQuoteRequest.bulkQuoteId
       const protectedHeader = {
         alg: 'RS256',
@@ -169,7 +170,7 @@ exports.postBulkQuotes = function (request, h) {
       // Logger.isPerfEnabled && Logger.perf(`[cid=${request.payload.transferId}, fsp=${request.headers['fspiop-source']}, source=${request.headers['fspiop-source']}, dest=${request.headers['fspiop-destination']}] ~ Simulator::api::payee::postQuotes - END`)
       histTimerEnd({ success: true, fsp: request.headers['fspiop-destination'], operation: 'postBulkQuotes', source: request.headers['fspiop-source'], destination: request.headers['fspiop-destination'] })
     } catch (err) {
-      Logger.isErrorEnabled && Logger.error(err)
+      Logger.isErrorEnabled && Logger.error(`postBulkQuotes: bulk quote callback for ${request.payload?.bulkQuoteId} failed`, err)
       // Logger.isPerfEnabled && Logger.perf(`[cid=${request.payload.transferId}, fsp=${request.headers['fspiop-source']}, source=${request.headers['fspiop-source']}, dest=${request.headers['fspiop-destination']}] ~ Simulator::api::payee::postQuotes - ERROR`)
       histTimerEnd({ success: false, fsp: request.headers['fspiop-destination'], operation: 'postBulkQuotes', source: request.headers['fspiop-source'], destination: request.headers['fspiop-destination'] })
     }

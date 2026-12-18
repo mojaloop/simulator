@@ -197,56 +197,57 @@ exports.postQuotes = function (req, h) {
       ['success', 'fsp', 'operation', 'source', 'destination']
     ).startTimer()
 
-    // Logger.isPerfEnabled && Logger.perf(`[cid=${req.payload.transferId}, fsp=${req.headers['fspiop-source']}, source=${req.headers['fspiop-source']}, dest=${req.headers['fspiop-destination']}] ~ Simulator::api::payee::postQuotes - START`)
-
-    const metadata = `${req.method} ${req.path}`
-    const quotesRequest = req.payload
-    Logger.isInfoEnabled && Logger.info((new Date().toISOString()), ['IN testfsp3::'], `received: ${metadata}. `)
-    Logger.isInfoEnabled && Logger.info(`incoming request: ${quotesRequest.quoteId}`)
-
-    // Saving Incoming request
-    const incomingRequest = {
-      headers: req.headers,
-      data: req.payload
-    }
-    requestCache.set(quotesRequest.quoteId, incomingRequest)
-
-    // prepare response
-    // const fulfillImage = new cc.PreimageSha256()
-    // fulfillImage.setPreimage(new Buffer('hello world'))
-    // Logger.isInfoEnabled && Logger.info(fulfillImage.serializeUri())
-    // Logger.isInfoEnabled && Logger.info(fulfillImage.getConditionUri())
-    // const condition = fulfillImage.getConditionUri()
-    //
-    // const binaryPrepare = IlpPacket.serializeIlpPrepare({
-    //     amount: '10',
-    //     executionCondition: condition,
-    //     destination: 'g.us.nexus.bob', // this field was called 'account' in older packet types
-    //     data: Buffer.from('hello world'),
-    //     expiresAt: new Date(new Date().getTime() + 10000)
-    // })
-
-    const quotesResponse = {
-      transferAmount: {
-        amount: quotesRequest.amount.amount,
-        currency: quotesRequest.amount.currency
-      },
-      payeeFspFee: {
-        amount: '1',
-        currency: quotesRequest.amount.currency
-      },
-      payeeFspCommission: {
-        amount: '1',
-        currency: quotesRequest.amount.currency
-      },
-      expiration: new Date(new Date().getTime() + 10000)
-    }
-
-    const ilpData = Ilp.getQuoteResponseIlp(quotesRequest, quotesResponse)
-    quotesResponse.ilpPacket = ilpData.ilpPacket
-    quotesResponse.condition = ilpData.condition
-
+    // Nothing awaits this function, so any error must be caught here: an unhandled rejection ends the process.
     try {
+      // Logger.isPerfEnabled && Logger.perf(`[cid=${req.payload.transferId}, fsp=${req.headers['fspiop-source']}, source=${req.headers['fspiop-source']}, dest=${req.headers['fspiop-destination']}] ~ Simulator::api::payee::postQuotes - START`)
+
+      const metadata = `${req.method} ${req.path}`
+      const quotesRequest = req.payload
+      Logger.isInfoEnabled && Logger.info((new Date().toISOString()), ['IN testfsp3::'], `received: ${metadata}. `)
+      Logger.isInfoEnabled && Logger.info(`incoming request: ${quotesRequest.quoteId}`)
+
+      // Saving Incoming request
+      const incomingRequest = {
+        headers: req.headers,
+        data: req.payload
+      }
+      requestCache.set(quotesRequest.quoteId, incomingRequest)
+
+      // prepare response
+      // const fulfillImage = new cc.PreimageSha256()
+      // fulfillImage.setPreimage(new Buffer('hello world'))
+      // Logger.isInfoEnabled && Logger.info(fulfillImage.serializeUri())
+      // Logger.isInfoEnabled && Logger.info(fulfillImage.getConditionUri())
+      // const condition = fulfillImage.getConditionUri()
+      //
+      // const binaryPrepare = IlpPacket.serializeIlpPrepare({
+      //     amount: '10',
+      //     executionCondition: condition,
+      //     destination: 'g.us.nexus.bob', // this field was called 'account' in older packet types
+      //     data: Buffer.from('hello world'),
+      //     expiresAt: new Date(new Date().getTime() + 10000)
+      // })
+
+      const quotesResponse = {
+        transferAmount: {
+          amount: quotesRequest.amount.amount,
+          currency: quotesRequest.amount.currency
+        },
+        payeeFspFee: {
+          amount: '1',
+          currency: quotesRequest.amount.currency
+        },
+        payeeFspCommission: {
+          amount: '1',
+          currency: quotesRequest.amount.currency
+        },
+        expiration: new Date(new Date().getTime() + 10000)
+      }
+
+      const ilpData = Ilp.getQuoteResponseIlp(quotesRequest, quotesResponse)
+      quotesResponse.ilpPacket = ilpData.ilpPacket
+      quotesResponse.condition = ilpData.condition
+
       const url = quotesEndpoint + '/quotes/' + quotesRequest.quoteId
       const protectedHeader = {
         alg: 'RS256',
@@ -292,7 +293,7 @@ exports.postQuotes = function (req, h) {
       // Logger.isPerfEnabled && Logger.perf(`[cid=${req.payload.transferId}, fsp=${req.headers['fspiop-source']}, source=${req.headers['fspiop-source']}, dest=${req.headers['fspiop-destination']}] ~ Simulator::api::payee::postQuotes - END`)
       histTimerEnd({ success: true, fsp: 'payee', operation: 'postQuotes', source: req.headers['fspiop-source'], destination: req.headers['fspiop-destination'] })
     } catch (err) {
-      Logger.isErrorEnabled && Logger.error(err)
+      Logger.isErrorEnabled && Logger.error(`testfsp3 postQuotes: quote callback for ${req.payload?.quoteId} failed`, err)
       // Logger.isPerfEnabled && Logger.perf(`[cid=${req.payload.transferId}, fsp=${req.headers['fspiop-source']}, source=${req.headers['fspiop-source']}, dest=${req.headers['fspiop-destination']}] ~ Simulator::api::payee::postQuotes - ERROR`)
       histTimerEnd({ success: false, fsp: 'payee', operation: 'postQuotes', source: req.headers['fspiop-source'], destination: req.headers['fspiop-destination'] })
       // TODO: what if this fails? We need to log. What happens by default?

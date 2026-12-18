@@ -145,18 +145,24 @@ exports.postQuotes = function (request, h) {
       ['success', 'fsp', 'operation', 'source', 'destination']
     ).startTimer()
 
-    const metadata = `${request.method} ${request.path}`
-    const quoteRequest = request.payload
-    Logger.isInfoEnabled && Logger.info((new Date().toISOString()), ['IN NORESPONSEPAYEEFSP::'], `received: ${metadata}. `)
-    Logger.isInfoEnabled && Logger.info(`incoming request: ${quoteRequest.quoteId}`)
+    // Nothing awaits this function, so any error must be caught here: an unhandled rejection ends the process.
+    try {
+      const metadata = `${request.method} ${request.path}`
+      const quoteRequest = request.payload
+      Logger.isInfoEnabled && Logger.info((new Date().toISOString()), ['IN NORESPONSEPAYEEFSP::'], `received: ${metadata}. `)
+      Logger.isInfoEnabled && Logger.info(`incoming request: ${quoteRequest.quoteId}`)
 
-    // Saving Incoming request
-    const incomingRequest = {
-      headers: request.headers,
-      data: quoteRequest
+      // Saving Incoming request
+      const incomingRequest = {
+        headers: request.headers,
+        data: quoteRequest
+      }
+      requestCache.set(quoteRequest.quoteId, incomingRequest)
+      histTimerEnd({ success: true, fsp: 'payer', operation: 'postQuotes', source: request.headers['fspiop-source'], destination: request.headers['fspiop-destination'] })
+    } catch (err) {
+      Logger.isErrorEnabled && Logger.error(`noresponsepayeefsp postQuotes: storing quote request ${request.payload?.quoteId} failed`, err)
+      histTimerEnd({ success: false, fsp: 'payer', operation: 'postQuotes', source: request.headers['fspiop-source'], destination: request.headers['fspiop-destination'] })
     }
-    requestCache.set(quoteRequest.quoteId, incomingRequest)
-    histTimerEnd({ success: true, fsp: 'payer', operation: 'postQuotes', source: request.headers['fspiop-source'], destination: request.headers['fspiop-destination'] })
   })()
   return h.response().code(Enums.Http.ReturnCodes.ACCEPTED.CODE)
 }

@@ -94,10 +94,11 @@ exports.getTransactionRequestById = function (request, h) {
 
 exports.postTransactionRequest = function (request, h) {
   (async () => {
-    const metadata = `${request.method} ${request.path} ${request.payload.transactionRequestId}`
-    Logger.isInfoEnabled && Logger.info(`IN transactionRequests POST:: received: ${metadata}.`)
-    const url = transactionRequestsEndpoint + '/transactionRequests/' + request.payload.transactionRequestId
+    // Nothing awaits this function, so any error must be caught here: an unhandled rejection ends the process.
     try {
+      const metadata = `${request.method} ${request.path} ${request.payload.transactionRequestId}`
+      Logger.isInfoEnabled && Logger.info(`IN transactionRequests POST:: received: ${metadata}.`)
+      const url = transactionRequestsEndpoint + '/transactionRequests/' + request.payload.transactionRequestId
       if (requestsCache.get(request.payload.transactionRequestId)) {
         await sendErrorCallback(
           ErrorHandler.CreateFSPIOPError(ErrorHandler.Enums.FSPIOPErrorCodes.CLIENT_ERROR, `ID:${request.payload.transactionRequestId} already exists`, null, request.headers['fspiop-source']),
@@ -136,7 +137,7 @@ exports.postTransactionRequest = function (request, h) {
         throw new Error(`Failed to send. Result: ${JSON.stringify(res)}`)
       }
     } catch (err) {
-      Logger.isErrorEnabled && Logger.error(err)
+      Logger.isErrorEnabled && Logger.error(`postTransactionRequest: handling transaction request ${request.payload?.transactionRequestId} failed`, err)
     }
   })()
 
