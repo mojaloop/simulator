@@ -194,58 +194,59 @@ exports.postQuotes = function (request, h) {
       ['success', 'fsp', 'operation', 'source', 'destination']
     ).startTimer()
 
-    // Logger.isPerfEnabled && Logger.perf(`[cid=${request.payload.transferId}, fsp=${request.headers['fspiop-source']}, source=${request.headers['fspiop-source']}, dest=${request.headers['fspiop-destination']}] ~ Simulator::api::payee::postQuotes - START`)
-
-    const metadata = `${request.method} ${request.path}`
-    const quoteRequest = request.payload
-    Logger.isInfoEnabled && Logger.info((new Date().toISOString()), ['IN PAYEEFSP::'], `received: ${metadata}. `)
-    Logger.isInfoEnabled && Logger.info(`incoming request: ${quoteRequest.quoteId}`)
-
-    // Saving Incoming request
-    const incomingRequest = {
-      headers: request.headers,
-      data: quoteRequest
-    }
-    requestCache.set(quoteRequest.quoteId, incomingRequest)
-
-    // prepare response
-    // const fulfillImage = new cc.PreimageSha256()
-    // fulfillImage.setPreimage(new Buffer('hello world'))
-    // Logger.isInfoEnabled && Logger.info(fulfillImage.serializeUri())
-    // Logger.isInfoEnabled && Logger.info(fulfillImage.getConditionUri())
-    // const condition = fulfillImage.getConditionUri()
-    //
-    // const binaryPrepare = IlpPacket.serializeIlpPrepare({
-    //     amount: '10',
-    //     executionCondition: condition,
-    //     destination: 'g.us.nexus.bob', // this field was called 'account' in older packet types
-    //     data: Buffer.from('hello world'),
-    //     expiresAt: new Date(new Date().getTime() + 10000)
-    // })
-
-    const quotesResponse = {
-      transferAmount: {
-        amount: quoteRequest.amount.amount,
-        currency: quoteRequest.amount.currency
-      },
-      payeeFspFee: {
-        amount: '1',
-        currency: quoteRequest.amount.currency
-      },
-      payeeFspCommission: {
-        amount: '1',
-        currency: quoteRequest.amount.currency
-      },
-      expiration: new Date(new Date().getTime() + 10000)
-    }
-
-    const ilpData = Ilp.getQuoteResponseIlp(quoteRequest, quotesResponse)
-    quotesResponse.ilpPacket = ilpData.ilpPacket
-    quotesResponse.condition = ilpData.condition
-
-    quoteCache.set(quoteRequest.quoteId, quotesResponse)
-
+    // Nothing awaits this function, so any error must be caught here: an unhandled rejection ends the process.
     try {
+      // Logger.isPerfEnabled && Logger.perf(`[cid=${request.payload.transferId}, fsp=${request.headers['fspiop-source']}, source=${request.headers['fspiop-source']}, dest=${request.headers['fspiop-destination']}] ~ Simulator::api::payee::postQuotes - START`)
+
+      const metadata = `${request.method} ${request.path}`
+      const quoteRequest = request.payload
+      Logger.isInfoEnabled && Logger.info((new Date().toISOString()), ['IN PAYEEFSP::'], `received: ${metadata}. `)
+      Logger.isInfoEnabled && Logger.info(`incoming request: ${quoteRequest.quoteId}`)
+
+      // Saving Incoming request
+      const incomingRequest = {
+        headers: request.headers,
+        data: quoteRequest
+      }
+      requestCache.set(quoteRequest.quoteId, incomingRequest)
+
+      // prepare response
+      // const fulfillImage = new cc.PreimageSha256()
+      // fulfillImage.setPreimage(new Buffer('hello world'))
+      // Logger.isInfoEnabled && Logger.info(fulfillImage.serializeUri())
+      // Logger.isInfoEnabled && Logger.info(fulfillImage.getConditionUri())
+      // const condition = fulfillImage.getConditionUri()
+      //
+      // const binaryPrepare = IlpPacket.serializeIlpPrepare({
+      //     amount: '10',
+      //     executionCondition: condition,
+      //     destination: 'g.us.nexus.bob', // this field was called 'account' in older packet types
+      //     data: Buffer.from('hello world'),
+      //     expiresAt: new Date(new Date().getTime() + 10000)
+      // })
+
+      const quotesResponse = {
+        transferAmount: {
+          amount: quoteRequest.amount.amount,
+          currency: quoteRequest.amount.currency
+        },
+        payeeFspFee: {
+          amount: '1',
+          currency: quoteRequest.amount.currency
+        },
+        payeeFspCommission: {
+          amount: '1',
+          currency: quoteRequest.amount.currency
+        },
+        expiration: new Date(new Date().getTime() + 10000)
+      }
+
+      const ilpData = Ilp.getQuoteResponseIlp(quoteRequest, quotesResponse)
+      quotesResponse.ilpPacket = ilpData.ilpPacket
+      quotesResponse.condition = ilpData.condition
+
+      quoteCache.set(quoteRequest.quoteId, quotesResponse)
+
       const url = quotesEndpoint + '/quotes/' + quoteRequest.quoteId
       const protectedHeader = {
         alg: 'RS256',
@@ -291,7 +292,7 @@ exports.postQuotes = function (request, h) {
       // Logger.isPerfEnabled && Logger.perf(`[cid=${request.payload.transferId}, fsp=${request.headers['fspiop-source']}, source=${request.headers['fspiop-source']}, dest=${request.headers['fspiop-destination']}] ~ Simulator::api::payee::postQuotes - END`)
       histTimerEnd({ success: true, fsp: 'payee', operation: 'postQuotes', source: request.headers['fspiop-source'], destination: request.headers['fspiop-destination'] })
     } catch (err) {
-      Logger.isErrorEnabled && Logger.error(err)
+      Logger.isErrorEnabled && Logger.error(`payeefsp postQuotes: quote callback for ${request.payload?.quoteId} failed`, err)
       // Logger.isPerfEnabled && Logger.perf(`[cid=${request.payload.transferId}, fsp=${request.headers['fspiop-source']}, source=${request.headers['fspiop-source']}, dest=${request.headers['fspiop-destination']}] ~ Simulator::api::payee::postQuotes - ERROR`)
       histTimerEnd({ success: false, fsp: 'payee', operation: 'postQuotes', source: request.headers['fspiop-source'], destination: request.headers['fspiop-destination'] })
       // TODO: what if this fails? We need to log. What happens by default?
@@ -382,7 +383,7 @@ exports.postTransfers = async function (request, h) {
             throw new Error(`Failed to send. Result: ${JSON.stringify(res)}`)
           }
         } catch (err) {
-          Logger.isErrorEnabled && Logger.error(err)
+          Logger.isErrorEnabled && Logger.error(`payeefsp postTransfers: fulfil callback for ${request.payload.transferId} failed`, err)
         }
       })
 
